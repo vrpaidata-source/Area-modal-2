@@ -632,9 +632,22 @@ document.addEventListener('yau:login-error',function(){if(cur!=='open'||!window.
 function start(){clearInterval(timer);R();timer=setInterval(R,1000)}
 document.addEventListener('visibilitychange',function(){N.classList.toggle('paused',document.hidden);if(document.hidden)clearInterval(timer);else start()});
 
-if(DEBUG){var D=document.createElement('div');D.id='dbg';D.innerHTML='<b id="clk"></b><select aria-label="Preview time"><option value="">Live IST</option><option>12:00:00</option><option>20:59:56</option><option>21:10:00</option><option>23:40:00</option><option>23:47:00</option><option>00:03:00</option><option>04:30:05</option><option>05:29:50</option></select>';
- D.querySelector('select').onchange=function(){this.value?setClock(this.value):off=0;wake=0;R()};document.body.appendChild(D)}
-start(true);
+var DEBUG=true;
+
+if(DEBUG){
+D=document.createElement('div');
+D.id='dbg';
+D.innerHTML='<b id="clk"></b><select aria-label="Preview time"><option value="">Live IST</option><option>12:00:00</option><option>20:59:56</option><option>21:10:00</option><option>23:40:00</option><option>23:47:00</option><option>00:03:00</option><option>04:30:05</option><option>05:29:50</option></select>';
+
+D.querySelector('select').onchange=function(){
+this.value?setClock(this.value):off=0;
+wake=0;
+R()
+};
+document.body.appendChild(D)
+}
+
+start();
 })();
 </script>
 <div id="welcomeVideoScreen" aria-label="Welcome animation">
