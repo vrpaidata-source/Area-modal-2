@@ -1,22 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' blob:; connect-src 'self' https://geinocdanrtpjbscfxhn.supabase.co wss://geinocdanrtpjbscfxhn.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<script>
-/* hardening: anti-framing, no context menu / drag / save-source shortcuts (deterrent only; real security = Supabase RLS + Turnstile) */
-(function(){try{if(top!==self){document.documentElement.style.display='none';top.location.replace(self.location.href)}}catch(e){document.documentElement.style.display='none'}
-var ok=function(t){return t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)};
-document.addEventListener('contextmenu',function(e){if(!ok(e.target))e.preventDefault()},true);
-document.addEventListener('dragstart',function(e){e.preventDefault()},true);
-document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey;
- if(k==='f12'||(c&&['s','u','p'].indexOf(k)>-1)||(c&&e.shiftKey&&['i','j','c'].indexOf(k)>-1))e.preventDefault()},true)})();
-</script>
  <link rel="manifest" href="./manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yenga Area"> 
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Yenga Area Ulla Varatha...!!</title>
@@ -317,27 +306,17 @@ body:has(#f-up.on) .tick{font-size:.88rem}
 .fl .bm{animation-duration:calc(3.2s*var(--slow))}
 .roll .wh{animation-duration:calc(.8s*var(--slow))}
 
-/* Optional mapped animation video layer; SVG remains fallback underneath */
-.mode-video-layer{position:absolute;inset:0;z-index:6;width:100%;height:100%;object-fit:contain;background:transparent;display:none;pointer-events:none}
-.mode-video-layer.active{display:block}
-#stage{position:relative}
-#night .nst{position:relative}
-#night .nst .mode-video-layer{z-index:5;}
+/* ===== DAY + NIGHT VIDEO LAYOUT UPDATE ===== */
+.stage{width:min(100%,420px)!important;height:auto!important;aspect-ratio:16/9!important;overflow:hidden!important;margin:0 auto!important;border-radius:16px!important}
+.stage .security-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;clip-path:none!important;filter:none!important;background:#000!important}
+.night-duty{display:none;flex:none;position:relative;width:min(100%,420px);aspect-ratio:16/9;max-height:22vh;margin:0 auto .25rem;overflow:hidden;border:1px solid rgba(255,210,31,.55);border-radius:12px;background:#000;box-shadow:0 0 18px rgba(0,0,0,.45)}
+.night-duty.on{display:block}
+.night-duty video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.night-duty .night-touch{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:#fff;font-weight:900;font-size:clamp(.8rem,3vw,1rem);letter-spacing:.04em;background:rgba(0,0,0,.55);border:0;cursor:pointer}
+.night-duty .night-touch[hidden]{display:none}
+.night-duty .night-time{position:absolute;top:5px;left:7px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.72);color:#ffd21f;font-size:.68rem;font-weight:900;pointer-events:none}
+@media(min-width:900px){.night-duty{width:min(100%,560px);max-height:24vh}}
 
-/* ===== VIDEO FIX: true 16:9, no crop, no download / PiP, play tile ===== */
-.stage,html.fit .stage,html.fitm .stage{height:auto!important;aspect-ratio:16/9!important}
-@media (max-width:899px){.stage{width:min(230px,calc(var(--u)*15.6))}}
-.security-video,.mode-video-layer,#nightGuardVideo,#welcomeLoginVideo{object-fit:contain!important;object-position:center!important;transform:none!important;clip-path:none!important}
-#night.video-only .nst{aspect-ratio:16/9}
-video{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel,video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-.stage.novideo>svg{display:block!important}
-.stage.novideo .security-video{display:none}
-.ytile{display:inline-flex;align-items:center;gap:.55em;padding:.6em 1.1em;border:2px solid var(--y);border-radius:999px;background:rgba(3,30,32,.85);color:#fff;font:700 15px 'Hind Madurai',system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;touch-action:manipulation;white-space:nowrap}
-.ytile[hidden]{display:none}
-.ytile.abs{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:8;font-size:clamp(12px,3.4vw,15px)}
-.ytile .tri{width:0;height:0;border-left:.85em solid var(--y);border-top:.52em solid transparent;border-bottom:.52em solid transparent}
-.ytile:active{transform:scale(.96)}
 </style>
 
 <!-- Supabase JS SDK: main CDN + 2 fallbacks (unpkg, then local supabase.js) -->
@@ -362,34 +341,15 @@ addEventListener('resize',fit);addEventListener('orientationchange',fit)})();
 window.YAV=(function(){
  var RATE=0.6,SLOW=1/RATE; /* video speed 0.6x ; SVG timing 1.67x slower */
  var vids=[];
- /* no download / no picture-in-picture / no cast / no long-press menu */
- function lock(v){if(!v||v.__lk)return;v.__lk=1;v.controls=false;v.removeAttribute('controls');v.disablePictureInPicture=true;v.disableRemotePlayback=true;
-  v.setAttribute('controlslist','nodownload noplaybackrate noremoteplayback');v.setAttribute('x-webkit-airplay','deny');v.draggable=false;}
- ['contextmenu','dragstart'].forEach(function(n){document.addEventListener(n,function(e){if(e.target&&e.target.tagName==='VIDEO')e.preventDefault()},true)});
- document.addEventListener('enterpictureinpicture',function(){try{document.exitPictureInPicture()}catch(_){}},true);
- /* "Play video" tile: shown when autoplay is blocked or the clip finished */
- function tile(v,host){if(!v||!host||v.__tile)return;
-  var b=document.createElement('button');b.type='button';b.hidden=true;b.className='ytile abs';b.setAttribute('aria-label','Play video');
-  b.innerHTML='<i class="tri"></i><span>Play video</span>';host.appendChild(b);v.__tile=b;
-  b.addEventListener('click',function(e){e.stopPropagation();replay(v)});
-  v.addEventListener('playing',function(){b.hidden=true});
-  function chk(){if(v.paused&&!v.ended&&v.readyState>=2&&v.offsetParent!==null)b.hidden=false}
-  v.addEventListener('canplay',function(){setTimeout(chk,1200)});
-  function fail(){b.hidden=true;host.classList.add('novideo')}
-  v.addEventListener('error',fail);var s=v.querySelector('source');if(s)s.addEventListener('error',fail);
-  try{var p=v.play();if(p&&p.catch)p.catch(function(err){if(err&&err.name==='NotSupportedError')fail();else b.hidden=false})}catch(_){}}
- function reg(v){if(!v||v.__yav)return;v.__yav=1;lock(v);v.loop=false;v.removeAttribute('loop');v.defaultPlaybackRate=RATE;v.playbackRate=RATE;vids.push(v);
+ function reg(v){if(!v||v.__yav)return;v.__yav=1;v.loop=false;v.removeAttribute('loop');v.defaultPlaybackRate=RATE;v.playbackRate=RATE;vids.push(v);
   v.addEventListener('loadedmetadata',function(){v.playbackRate=RATE});
   v.addEventListener('play',function(){v.playbackRate=RATE});
   v.addEventListener('ended',function(){v.__done=1})}
- function replay(v){if(!v)return;lock(v);if(v.__tile)v.__tile.hidden=true;try{v.currentTime=0;v.playbackRate=RATE;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}v.__done=0}
- /* TIMING: every clip replays by itself GAP seconds after it finishes (no touch / click replay) */
- var GAP={day:15,night:20};
- function sched(v,sec){if(!v||v.__sch)return;v.__sch=1;v.addEventListener('ended',function(){v.__endAt=Date.now()});
-  setInterval(function(){if(document.hidden||!v.__endAt||v.offsetParent===null)return;if(Date.now()-v.__endAt>=sec*1000){v.__endAt=0;replay(v)}},1000)}
- /* browser blocked autoplay -> timed replay waits until the tile is tapped once */
- document.addEventListener('visibilitychange',function(){if(!document.hidden)vids.forEach(function(v){if(v.__endAt&&v.offsetParent!==null&&Date.now()-v.__endAt>=GAP.day*1000){v.__endAt=0;replay(v)}})});
- return{reg:reg,lock:lock,tile:tile,sched:sched,GAP:GAP,replay:replay,RATE:RATE,SLOW:SLOW,all:vids};
+ function replay(v){if(!v)return;try{v.currentTime=0;v.playbackRate=RATE;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}v.__done=0}
+ /* touch -> replay any video that finished its 3s run (visible one only) */
+ function touch(){vids.forEach(function(v){if(v.offsetParent!==null&&(v.ended||v.__done))replay(v)})}
+ ['touchstart','pointerdown','click'].forEach(function(n){document.addEventListener(n,touch,{passive:true})});
+ return{reg:reg,replay:replay,RATE:RATE,SLOW:SLOW,all:vids};
 })();
 </script>
 <div id="netBanner" role="status">இணைய இணைப்பு இல்லை — connection check செய்யுங்கள்.</div>
@@ -429,8 +389,7 @@ window.YAV=(function(){
 </section>
 
 <div class="guards"><div class="stage" id="stage">
-<video class="security-video" id="dayGuardVideo" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" x-webkit-airplay="deny" draggable="false" tabindex="-1" aria-label="Security guards entrance animation"><source src="security.webm" type="video/webm">Your browser does not support video.</video>
-<video class="mode-video-layer" id="dayModeVideo" muted playsinline preload="none" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" x-webkit-airplay="deny" draggable="false" tabindex="-1"></video>
+<video class="security-video" id="dayGuardVideo" autoplay muted playsinline preload="auto" aria-label="Security guards entrance animation"><source src="security.webm" type="video/webm">Your browser does not support video.</video>
 <div class="bub" id="bub" hidden><b class="tag"></b><span class="tx"></span></div>
 <svg viewBox="0 0 640 520" role="img" aria-label="Two animated cartoon security guards"><defs>
 <linearGradient id="uni" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d4398"/><stop offset="1" stop-color="#14235e"/></linearGradient>
@@ -482,6 +441,11 @@ window.YAV=(function(){
 </section>
 </div>
 <p class="foot">© All Rights Reserved VRPAIData &nbsp;|&nbsp; <a href="privacy.html">Privacy</a> &nbsp;|&nbsp; <a href="terms.html">Terms</a></p>
+<section class="night-duty" id="nightDuty" aria-label="Night duty video player">
+ <video id="nightDutyVideo" playsinline muted preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate">Your browser does not support video.</video>
+ <div class="night-time" id="nightDutyTime">NIGHT DUTY · IST</div>
+ <button class="night-touch" id="nightDutyTouch" type="button">Touch to start Night Duty</button>
+</section>
 
 <script>
 (function(){
@@ -501,14 +465,8 @@ var Acf=`<g class="A Acf"><path d="M${-sx} -176L${-sx-8} -140L${-sx+16} -112" fi
 return `<g class="char pose-cross" id="${o.id}" data-s="${o.s}"><ellipse cy="3" rx="${sx+34}" ry="9" fill="#000" opacity=".3"/>${leg(-17,'legL')}${leg(17,'legR')}<g class="bob">${torso}${head}${Ac}${Aw}${At}${Acf}</g></g>`}
 $('chars').innerHTML=mk({id:'big',big:1,s:1})+mk({id:'kid',big:0,s:.68});
 
-var SL=window.YAV?YAV.SLOW:1,DV=$('dayGuardVideo');if(window.YAV){YAV.reg(DV);YAV.tile(DV,$('stage'));YAV.sched(DV,YAV.GAP.day)}
+var SL=window.YAV?YAV.SLOW:1,DV=$('dayGuardVideo');if(window.YAV)YAV.reg(DV);
 var stage=$('stage'),bub=$('bub'),tag=bub.querySelector('.tag'),tx=bub.querySelector('.tx'),big=$('big'),kid=$('kid'),epoch=0,H={b:235,k:410};
-var YAV_MODE_FILES={intro:'security.webm',patrol:'guard-patrol.mp4',greeting:'guard-winking.mp4',radio:'guard-radio.mp4',arrest:'guard-arrest.mp4',welcome:'welcome.mp4',night:'security-night.webm',night_sleep_alpha:'guard-sleeping.mp4',night_sleep_junior:'guard-sleeping.mp4',night_wake:'guard-startled.mp4',night_walk:'guard-walking.mp4',night_talk:'guard-talking.mp4',tea_arrival:'guard-tea.mp4',tea_laugh:'guard-laughing.mp4',alert:'guard-alert.mp4'};
-window.YAVideoModes=YAV_MODE_FILES;
-function mappedVideo(layer,mode){if(!layer)return;if(window.YAV)YAV.lock(layer);var file=YAV_MODE_FILES[mode];if(!file){layer.classList.remove('active');layer.pause();return;}layer.pause();layer.src=file;layer.currentTime=0;layer.classList.add('active');layer.onerror=function(){layer.classList.remove('active')};var pr=layer.play();if(pr&&pr.catch)pr.catch(function(){layer.classList.remove('active')});}
-function clearMapped(layer){if(layer){layer.pause();layer.classList.remove('active');}}
-var dayModeVideo=$('dayModeVideo');if(dayModeVideo)dayModeVideo.addEventListener('ended',function(){clearMapped(dayModeVideo)});
-
 var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function mv(c,x,ms){ms=ms*SL;c.style.transition='transform '+ms+'ms '+(ms&&c.classList.contains('walking')?'linear':'ease');c.style.transform='translate('+x+'px,495px) scale('+c.dataset.s+')'}
 function pose(c,p){c.classList.remove('pose-cross','pose-walk','pose-talk','pose-cuff');c.classList.add('pose-'+p)}
@@ -516,18 +474,17 @@ function walk(c,on){c.classList.toggle('walking',on);pose(c,on?'walk':'cross')}
 function w(e,ms){return new Promise(function(r,j){setTimeout(function(){e===epoch?r():j()},ms*SL)})}
 function hide(){bub.hidden=true}
 async function say(e,kind,t,s){bub.className='bub '+kind;tag.textContent=t;tx.textContent='';bub.hidden=false;for(var i=1;i<=s.length;i++){tx.textContent=s.slice(0,i);await w(e,kind==='chat'?18:24)}}
-function reset(){clearMapped(dayModeVideo);[big,kid].forEach(function(c){c.classList.remove('off','wink','talking','walking');pose(c,'cross')});stage.classList.remove('alert');hide();mv(big,H.b,500);mv(kid,H.k,500)}
-async function glance(e){mappedVideo(dayModeVideo,'greeting');big.classList.add('off');kid.classList.add('off');say(e,'chat','GUARD','Hey… yes, you. Born 1980–1999?').catch(function(){});await w(e,1300);kid.classList.add('wink');await w(e,800);kid.classList.remove('wink');await w(e,700);big.classList.remove('off');kid.classList.remove('off');hide()}
-async function patrol(e){mappedVideo(dayModeVideo,'patrol');walk(big,1);walk(kid,1);mv(big,140,2200);mv(kid,500,2200);await w(e,2300);mv(big,H.b,2200);mv(kid,H.k,2200);await w(e,2300);walk(big,0);walk(kid,0)}
+function reset(){[big,kid].forEach(function(c){c.classList.remove('off','wink','talking','walking');pose(c,'cross')});stage.classList.remove('alert');hide();mv(big,H.b,500);mv(kid,H.k,500)}
+async function glance(e){big.classList.add('off');kid.classList.add('off');say(e,'chat','GUARD','Hey… yes, you. Born 1980–1999?').catch(function(){});await w(e,1300);kid.classList.add('wink');await w(e,800);kid.classList.remove('wink');await w(e,700);big.classList.remove('off');kid.classList.remove('off');hide()}
+async function patrol(e){walk(big,1);walk(kid,1);mv(big,140,2200);mv(kid,500,2200);await w(e,2300);mv(big,H.b,2200);mv(kid,H.k,2200);await w(e,2300);walk(big,0);walk(kid,0)}
 async function cycle(e){try{while(e===epoch){await w(e,4500);await glance(e);await w(e,3500);await patrol(e)}}catch(x){}}
-async function intro(){var e=epoch;mappedVideo(dayModeVideo,'intro');if(window.YAV)YAV.replay(DV);try{mv(big,-130,0);mv(kid,770,0);big.getBoundingClientRect();if(RM){reset();return}
+async function intro(){var e=epoch;if(window.YAV)YAV.replay(DV);try{mv(big,-130,0);mv(kid,770,0);big.getBoundingClientRect();if(RM){reset();return}
  walk(big,1);walk(kid,1);mv(big,H.b,3200);mv(kid,H.k,3200);await w(e,3300);walk(big,0);walk(kid,0);
  await say(e,'chat','GUARD','Halt! Only 80’s & 90’s kids beyond this gate.');await w(e,1800);hide();cycle(e)}catch(x){}}
-async function radio(text){var e=++epoch;reset();mappedVideo(dayModeVideo,'radio');if(window.YAV)YAV.replay(DV);try{big.classList.add('talking');pose(big,'talk');await say(e,'radio','● LIVE · GUARD-AI RADIO','Control, Guard Alpha here. '+text+' Over.');await w(e,2200);reset();cycle(e)}catch(x){}}
-async function cuffs(yr){var e=++epoch;reset();mappedVideo(dayModeVideo,'arrest');if(window.YAV)YAV.replay(DV);try{stage.classList.add('alert');big.classList.add('off');kid.classList.add('off');pose(big,'cuff');await say(e,'cuff','● ALERT · ARREST MODE','STOP right there! Born in '+yr+'? Only 1980–1999 allowed. Cuffs on, da!');await w(e,3400);reset();cycle(e)}catch(x){}}
-async function welcome(){var e=++epoch;reset();mappedVideo(dayModeVideo,'welcome');if(window.YAV)YAV.replay(DV);try{big.classList.add('off');kid.classList.add('off','wink');await say(e,'chat','GUARD','Welcome in, machi! Gate’s open.');await w(e,2500);reset();cycle(e)}catch(x){}}
-function errVideo(t){t=String(t||'');var k=/too many|wait/i.test(t)?'arrest':/network|connection|இணய/i.test(t)?'radio':'alert';mappedVideo(dayModeVideo,k);if(window.YAV)YAV.replay(DV)}
-window.YAU={welcome:welcome,radio:radio,mv:mv,H:H,err:errVideo};
+async function radio(text){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{big.classList.add('talking');pose(big,'talk');await say(e,'radio','● LIVE · GUARD-AI RADIO','Control, Guard Alpha here. '+text+' Over.');await w(e,2200);reset();cycle(e)}catch(x){}}
+async function cuffs(yr){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{stage.classList.add('alert');big.classList.add('off');kid.classList.add('off');pose(big,'cuff');await say(e,'cuff','● ALERT · ARREST MODE','STOP right there! Born in '+yr+'? Only 1980–1999 allowed. Cuffs on, da!');await w(e,3400);reset();cycle(e)}catch(x){}}
+async function welcome(){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{big.classList.add('off');kid.classList.add('off','wink');await say(e,'chat','GUARD','Welcome in, machi! Gate’s open.');await w(e,2500);reset();cycle(e)}catch(x){}}
+window.YAU={welcome:welcome,radio:radio,mv:mv,H:H};
 intro();
 
 var F={in:$('f-in'),up:$('f-up'),forgot:$('f-forgot')};
@@ -535,7 +492,7 @@ function show(k){Object.keys(F).forEach(function(n){F[n].classList.toggle('on',n
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){show(b.dataset.go);return}
  var y=e.target.closest('.eye');if(y){var i=y.parentNode.querySelector('input'),s=i.type==='password';i.type=s?'text':'password';y.setAttribute('aria-label',s?'Hide password':'Show password')}});
 function msg(f,t,c){var m=f.querySelector('.msg');m.textContent=t;m.className='msg '+c}
-function fail(f,t,v){msg(f,t,'err');radio(v||t);if(f===F.in){if(window.YAU&&YAU.err)YAU.err(t);document.dispatchEvent(new CustomEvent('yau:login-error'))}}
+function fail(f,t,v){msg(f,t,'err');radio(v||t);if(f===F.in)document.dispatchEvent(new CustomEvent('yau:login-error'))}
 function v(i){return $(i).value.trim()}
 var em=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function dobBad(d){return d<'1980-01-01'||d>'1999-12-31'}
@@ -597,21 +554,18 @@ F.up.addEventListener('submit',async function(e){e.preventDefault();var d=v('up-
 
 /* ===== 3-SECOND LOGIN WELCOME VIDEO ===== */
 function playWelcomeVideo(){return new Promise(function(resolve){
- var screen=document.getElementById('welcomeVideoScreen'),vid=document.getElementById('welcomeLoginVideo'),fallback=document.getElementById('welcomeVideoFallback'),src=vid.querySelector('source'),done=0;
- function go(){if(done)return;done=1;try{sessionStorage.setItem('yau_welcome','1')}catch(_){}location.replace(AUTH_REDIRECT);resolve()}
- if(window.YAV)YAV.lock(vid);
+ var screen=document.getElementById('welcomeVideoScreen'),vid=document.getElementById('welcomeLoginVideo'),fallback=document.getElementById('welcomeVideoFallback');
  screen.classList.add('show');vid.currentTime=0;fallback.style.display='none';
- vid.onended=go;vid.onerror=go;if(src)src.onerror=go; /* missing / unsupported file: don't get stuck on black screen */
- vid.onplaying=function(){fallback.style.display='none'};
- var p=vid.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotSupportedError')go();else fallback.style.display='flex'});
+ vid.onended=function(){try{sessionStorage.setItem('yau_welcome','1')}catch(_){}location.replace(AUTH_REDIRECT);resolve()};
+ vid.onerror=function(){fallback.style.display='flex'};
+ var p=vid.play();if(p&&p.catch)p.catch(function(){fallback.style.display='flex'});
  fallback.onclick=function(){vid.play().catch(function(){})};
 })}
 
 /* ===== REAL SUPABASE SIGN-IN ===== */
-var signing=false,fails=0,lockUntil=0;
+var signing=false;
 F.in.addEventListener('submit',async function(e){
  e.preventDefault();if(signing)return;
- if(Date.now()<lockUntil)return fail(F.in,'Too many attempts. Wait '+Math.ceil((lockUntil-Date.now())/1000)+'s and retry.','Too many attempts. Wait a bit and retry.');
  var id=v('in-id'),pw=$('in-pass').value;
  if(!id||!pw)return fail(F.in,'Enter both fields, or the gate stays shut.','Login details incomplete. Gate stays locked.');
  if(!em.test(id))return fail(F.in,'Enter the email address you signed up with.','Email address invalid. Check and retry.');
@@ -623,16 +577,17 @@ F.in.addEventListener('submit',async function(e){
   var r=await sb.auth.signInWithPassword({email:id,password:pw,options:{captchaToken:tsToken||undefined}});
   if(r.error)throw r.error;
   try{await claimDeviceLock()}catch(lockErr){await sb.auth.signOut();throw lockErr}
-  fails=0;msg(F.in,'Gate opens! Welcome machi…','ok');
+  msg(F.in,'Gate opens! Welcome machi…','ok');
   await playWelcomeVideo();
  }catch(err){tsReset();
   var m=String(err&&err.message||''),t;
   if(/invalid login/i.test(m))t='Wrong email or password.';
   else if(/not confirmed/i.test(m))t='Please confirm your email first.';
   else if(/rate|too many|429/i.test(m)||(err&&err.status===429))t='Too many attempts. Wait a bit and retry.';
+  else if(/fetch|network/i.test(m))t='Network problem. Check your connection.';
   else if(/fetch|network|offline/i.test(m))t='இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
   else t='Login செய்ய முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
-  signing=false;btn.innerHTML=old;if(++fails>=5){lockUntil=Date.now()+30000;fails=0}
+  signing=false;btn.innerHTML=old;
   fail(F.in,t,'Access denied. '+t);$('in-pass').value='';tsReset('in');inSync();try{$('in-pass').focus()}catch(_){}
  }
 });
@@ -648,98 +603,27 @@ F.forgot.addEventListener('submit',async function(e){e.preventDefault();
 })();
 </script>
 <script>
+/* ===== NIGHT DUTY FOOTER VIDEO SCHEDULE · IST ===== */
 (function(){
-var nb=document.getElementById('netBanner');function net(){nb.classList.toggle('on',!navigator.onLine)}window.addEventListener('online',net);window.addEventListener('offline',net);net();
-var DEBUG=false;
-var $=function(i){return document.getElementById(i)},body=document.body,off=0,cur=null,wake=0,wx=.5,timer,last=0,
-SC={open:19800,close:75599,back:75605,rot:84600,tea:16200};
-function real(){var o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(p){o[p.type]=+p.value});return o.hour*3600+o.minute*60+o.second}
-function sod(){return(real()+off+86400)%86400}
-function setClock(h){var a=h.split(':').map(Number);off=a[0]*3600+a[1]*60+(a[2]||0)-real()}
-function hm(s){var h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return(h%12||12)+':'+('0'+m).slice(-2)+(h<12?' AM':' PM')}
-function scene(s){return s>=SC.open&&s<SC.close?'open':s>=SC.close&&s<SC.back?'leave':s>=SC.back&&s<SC.rot?'patrol':s>=SC.tea&&s<SC.open?'tea':'rot'}
-var q=/[?&]t=(\d\d):(\d\d)(?::(\d\d))?/.exec(location.search);if(DEBUG&&q)setClock(q[1]+':'+q[2]+':'+(q[3]||0));
-
-var N=document.createElement('div');N.id='night';N.setAttribute('role','img');N.setAttribute('aria-label','Website closed. Security guards on night duty. Reopens at 5:30 AM IST.');
-function cl(id,nid){var c=$(id).cloneNode(true);c.id=nid;c.removeAttribute('style');c.setAttribute('class','g char pose-cross');return c}
-var A0=cl('big','nA'),K0=cl('kid','nK');
-function ex(sx){return '<g class="bm" style="--bx:'+(sx+8)+'px"><polygon points="0,-12 470,-130 470,120 0,12" fill="url(#nbm)" opacity=".85"/></g><rect class="tq" x="'+(sx-2)+'" y="-124" width="14" height="30" rx="4" fill="#222"/><text class="zz" x="30" y="-290">Z</text><text class="zz z2" x="54" y="-318">z</text><g class="gls" transform="translate(24,-212)"><path d="M-11-14h22l-3 30h-16z" fill="#e3e9f2"/><path d="M-9-6h18l-2 20h-14z" fill="#c9792b"/></g>'}
-var chair='<g fill="#3b3f55"><rect x="-52" y="-150" width="10" height="150"/><rect x="-46" y="-62" width="92" height="12"/><rect x="-40" y="-50" width="8" height="50"/><rect x="34" y="-50" width="8" height="50"/></g>';
-var tea='<g id="nT" class="g tea" data-s="1"><g class="wh"><circle cx="-62" cy="-36" r="34" fill="none" stroke="#9aa3b8" stroke-width="4"/><path d="M-62-70V-2M-96-36H-28" stroke="#9aa3b8" stroke-width="2"/></g><g class="wh"><circle cx="62" cy="-36" r="34" fill="none" stroke="#9aa3b8" stroke-width="4"/><path d="M62-70V-2M28-36H96" stroke="#9aa3b8" stroke-width="2"/></g><path d="M-62-36L-10-92H40L62-36M-10-92L10-36M-30-108H-8M-52-100L-62-36" stroke="#2c3248" stroke-width="5" fill="none"/><rect x="40" y="-152" width="46" height="60" rx="10" fill="#cfd6e2"/><rect x="44" y="-160" width="38" height="10" rx="4" fill="#9aa3b8"/><path class="stm" d="M40-120C10-118 0-90-4-62" stroke="#c9792b" stroke-width="4" fill="none"/><rect x="-14" y="-70" width="10" height="14" fill="#e8eef7"/><rect x="2" y="-70" width="10" height="14" fill="#e8eef7"/><path d="M-8-96L-26-46" stroke="#f4f1e6" stroke-width="16" stroke-linecap="round"/><rect x="-30" y="-176" width="34" height="62" rx="12" fill="#e9d9a8"/><path d="M-26-174Q-8-146 8-174" stroke="#c0392b" stroke-width="8" fill="none"/><path d="M-24-150L-54-110" stroke="#b9783f" stroke-width="9" stroke-linecap="round"/><circle class="bell" cx="-58" cy="-106" r="7" fill="#ffd21f"/><circle cx="-14" cy="-198" r="17" fill="#b9783f"/><path d="M-30-204Q-14-224 2-204Z" fill="#222"/><path d="M-26-192Q-14-185-2-192" stroke="#222" stroke-width="3" fill="none"/></g>';
-N.innerHTML='<div id="sh"><div class="sign">Closed for the night<small>Gate reopens at 5:30 AM IST</small></div></div><div class="nst"><div class="bub chat" id="nb" hidden><b class="tag"></b><span class="tx"></span></div><svg viewBox="0 0 640 520"><defs><linearGradient id="nbm" x1="0" x2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#fff3a8" stop-opacity="0"/></linearGradient></defs><g id="c1" transform="translate(150,495)">'+chair+'</g><g id="c2" transform="translate(490,495)">'+chair+'</g>'+tea+A0.outerHTML+K0.outerHTML+'</svg><video id=\"nightGuardVideo\" autoplay muted playsinline preload=\"auto\" disablepictureinpicture disableremoteplayback controlslist=\"nodownload noplaybackrate noremoteplayback\" x-webkit-airplay=\"deny\" draggable=\"false\" tabindex=\"-1\"><source src=\"security-night.webm\" type=\"video/webm\"></video><video class=\"mode-video-layer\" id=\"nightModeVideo\" muted playsinline preload=\"none\" disablepictureinpicture disableremoteplayback controlslist=\"nodownload noplaybackrate noremoteplayback\" x-webkit-airplay=\"deny\" draggable=\"false\" tabindex=\"-1\"></video></div>';
-document.body.appendChild(N);(function(m){if(m)m.addEventListener('ended',function(){m.pause();m.classList.remove('active')})})(N.querySelector('#nightModeVideo'));
-var nA=$('nA'),nK=$('nK'),nT=$('nT'),nb=$('nb');if(window.YAV){YAV.reg($('nightGuardVideo'));YAV.tile($('nightGuardVideo'),N.querySelector('.nst'));YAV.sched($('nightGuardVideo'),YAV.GAP.night)}
-nA.insertAdjacentHTML('beforeend',ex(62));nK.insertAdjacentHTML('beforeend',ex(48));
-
-var nightModeVideo=null,lastNightMode='';
-function nightMode(mode){if(!nightModeVideo)nightModeVideo=$('nightModeVideo');if(!nightModeVideo)return;if(mode===lastNightMode)return;lastNightMode=mode;if(mode)mappedVideo(nightModeVideo,mode);else clearMapped(nightModeVideo);}
-function P(g,o){var s=+g.dataset.s;g.style.transitionDuration=((o.ms||2200)*(window.YAV?YAV.SLOW:1))+'ms';g.style.transform='translate('+o.x+'px,'+(495+(o.y||0))+'px) scale('+((o.d||1)*s)+','+s+')';var m=o.m||{};
- if(m.sleep)nightMode(g===nA?'night_sleep_alpha':'night_sleep_junior');else if(m.walk)nightMode('night_walk');else if(m.talk)nightMode('night_talk');else if(m.off)nightMode('night_wake');else nightMode(null);
- ['walking:walk','sleep:sleep','fl:fl','off:off','talking:talk','gl:gl','laugh:laugh'].forEach(function(p){p=p.split(':');g.classList.toggle(p[0],!!m[p[1]])});
- g.classList.remove('pose-cross','pose-walk','pose-talk','pose-cuff');g.classList.add(m.talk||m.gl?'pose-talk':(m.walk||m.fl)?'pose-walk':'pose-cross')}
-function say(t,who){if(!t){nb.hidden=true;return}nb.hidden=false;nb.querySelector('.tag').textContent=who||'GUARD ALPHA';nb.querySelector('.tx').textContent=t}
-function lock(c){body.classList.toggle('closed',c);[].forEach.call(document.querySelectorAll('nav,.hero,.foot'),function(e){e.inert=c})}
-
-function trans(sc){var o=cur;
- if(o===null){if(sc!=='open'){N.className='on shut inst';lock(true);setTimeout(function(){N.classList.remove('inst')},80)}return}
- if(sc==='open'){N.classList.add('out');N.classList.remove('shut');lock(false);setTimeout(function(){N.className=''},2300);if(window.YAU)YAU.welcome();return}
- if(o==='open'){N.className='on';P(nA,{x:250,ms:0,m:{}});P(nK,{x:390,ms:0,d:-1,m:{}});N.offsetWidth;N.classList.add('shut');setTimeout(function(){lock(true)},1700)}}
-
-function R(){var s=sod(),sc=scene(s),t=Date.now(),W=wake>t&&(sc==='rot'||sc==='patrol');
- if($('clk'))$('clk').textContent=hm(s)+' IST';
- if(sc!==cur){trans(sc);cur=sc}
- if(sc==='open'){nightMode(null);return;}
- var nightVideo=$('nightGuardVideo'),videoOnly=!!nightVideo&&nightVideo.readyState>=2;N.classList.toggle('video-only',videoOnly);
- if(nightVideo){if(videoOnly){if(!nightVideo.__started){nightVideo.__started=1;if(window.YAV)YAV.replay(nightVideo);}}else if(!nightVideo.__started){nightVideo.pause();}}
- N.classList.toggle('dawn',sc==='tea');
- var i=Math.floor(s/7),w=s%7<2.3,a={x:150,m:{}},k={x:490,d:-1,m:{}},tx=null,tw=null,T={x:900,m:{}},watch=s%45<4?'Hmm… '+hm(s)+'. Still a long night.':null;
- function pat(xs){return{x:xs[i%4],d:i%2?-1:1,m:{walk:w,fl:1}}}
- if(sc==='leave'){a={x:-170,ms:5000,m:{walk:1}};k={x:810,d:-1,ms:5000,m:{walk:1}}}
- else if(sc==='patrol'){a=pat([110,260,180,330]);k=pat([540,400,480,300]);k.d=-k.d}
- else if(sc==='rot'){var c=(((s-SC.rot+86400)%86400)/60)%40;
-  if(c<14){a={x:150,y:26,m:{sleep:1}};k=pat([380,300,420,340]);if(watch){tx=watch;tw='GUARD JUNIOR'}}
-  else if(c<16){a={x:250,m:{walk:1,fl:1}};k={x:490,d:-1,m:{}};tx='Okay okay, my turn to sit, da.';tw='GUARD JUNIOR'}
-  else if(c<30){a=pat([250,330,290,380]);k={x:490,y:26,d:-1,m:{sleep:1}};if(watch)tx=watch}
-  else if(c<32){a={x:150,m:{}};k={x:490,d:-1,m:{off:1}};tx='Hmm? I was not sleeping, na!';tw='GUARD JUNIOR'}
-  else if(c<38){a={x:150,y:26,m:{sleep:1}};k={x:490,y:26,d:-1,m:{sleep:1}}}
-  else{a={x:150,m:{off:1}};k={x:490,d:-1,m:{}};tx='Who is snoring? Not me!'}
-  if(c<14||(c>=16&&c<30)||c>=32)a.d=a.d||1}
- else if(sc==='tea'){var e=s-SC.tea,m,tl=[[6,8,'a','Ting ting! Tea anna is here!'],[12,14,'a','Anna, one tea please!'],[14,18,'k','Me too! Me too!'],[20,26,'a','Aahh… tea is perfect.'],[28,30,'k','Aiyo, hot hot hot!'],[30,38,'a','Ha ha ha! Remember old days?'],[38,41,'t','See you tomorrow, boys!']];
-  a={x:150,m:{}};k={x:260,m:{}};T={x:e<1?900:470,ms:5000,m:{}};
-  if(e>=1&&e<6)T.m={roll:1};if(e>=6&&e<9)T.m={ring:1};
-  if(e>=8&&e<11){a={x:350,m:{walk:1}};k={x:410,m:{walk:1}}}
-  else if(e>=11&&e<38){a={x:350,m:{}};k={x:410,m:{}}}
-  if(e>=14&&e<20)T.m={pour:1};
-  if(e>=20&&e<28)a.m={gl:1};if(e>=22&&e<28)k.m={gl:1};
-  if(e>=28&&e<30)k.m={off:1,talk:1};if(e>=30&&e<38){a.m={talk:1,laugh:1};k.m={talk:1,laugh:1}}
-  if(e>=38){T={x:900,d:-1,ms:9000,m:{roll:1}};a={x:350,m:{}};k={x:410,m:{}}}
-  if(e>=48){a={x:150,m:{}};k={x:260,m:{}}}
-  tl.forEach(function(r){if(e>=r[0]&&e<r[1]){tx=r[3];tw=r[2]==='k'?'GUARD JUNIOR':r[2]==='t'?'TEA SELLER':'GUARD ALPHA'}})}
- if(W){var d=wx>.5?1:-1,left=(wake-t)/1000;a.y=0;k.y=0;a.d=k.d=d;a.m={fl:1};k.m={talk:1};a.ms=k.ms=600;
-  if(left>4){tx='Anna! Someone is at the entrance. Go check!';tw='GUARD JUNIOR'}else{tx='Hmm… I will check. Stay alert!';tw='GUARD ALPHA'}}
- P(nA,a);P(nK,k);P(nT,T);if(sc==='tea'){if(T.m&&T.m.roll)nightMode('tea_arrival');else if(a.m&&a.m.laugh&&k.m&&k.m.laugh)nightMode('tea_laugh');else nightMode(null)}else if(sc==='rot'||sc==='patrol'){}else nightMode(null);
- nT.classList.toggle('roll',!!T.m.roll);nT.classList.toggle('ring',!!T.m.ring);nT.classList.toggle('pour',!!T.m.pour);
- $('c1').style.opacity=$('c2').style.opacity=sc==='rot'?1:0;
- say(tx,tw)}
-
-function poke(ev){if(document.hidden||!body.classList.contains('closed')||(cur!=='rot'&&cur!=='patrol'))return;var p=ev.touches&&ev.touches[0]||ev,n=Date.now();
- if(ev.type==='pointermove'&&n-last<400)return;last=n;wx=p.clientX!=null?p.clientX/innerWidth:.5;wake=n+8000;R();setTimeout(R,8100)}
-['pointermove','pointerdown','touchstart','click'].forEach(function(n){document.addEventListener(n,poke,{passive:true})});
-
-document.addEventListener('yau:login-error',function(){if(cur!=='open'||!window.YAU)return;var b=$('big'),k=$('kid'),Y=window.YAU;
- Y.mv(b,Y.H.b+95,500);Y.mv(k,Y.H.k+70,500);k.classList.add('off','talking','startle');setTimeout(function(){k.classList.remove('startle')},1200)});
-
-function start(){clearInterval(timer);R();timer=setInterval(R,1000)}
-document.addEventListener('visibilitychange',function(){N.classList.toggle('paused',document.hidden);if(document.hidden)clearInterval(timer);else start()});
-
-if(DEBUG){var D=document.createElement('div');D.id='dbg';D.innerHTML='<b id="clk"></b><select aria-label="Preview time"><option value="">Live IST</option><option>12:00:00</option><option>20:59:56</option><option>21:10:00</option><option>23:40:00</option><option>23:47:00</option><option>00:03:00</option><option>04:30:05</option><option>05:29:50</option></select>';
- D.querySelector('select').onchange=function(){this.value?setClock(this.value):off=0;wake=0;R()};document.body.appendChild(D)}
-start();
+ var panel=document.getElementById('nightDuty'),video=document.getElementById('nightDutyVideo'),touch=document.getElementById('nightDutyTouch'),clock=document.getElementById('nightDutyTime');
+ if(!panel||!video||!touch)return;
+ var currentKey='',played=false,sleepFlip=0,hiddenByPage=false;
+ var clips={leave:'night-leave.webm',patrol:'guard-patrol.mp4',sleepA:'night-sleep-a.webm',sleepB:'night-sleep-b.webm',tea:'night-tea.webm'};
+ function secondsIST(){var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),o={};parts.forEach(function(p){o[p.type]=Number(p.value)});return o.hour*3600+o.minute*60+o.second}
+ function schedule(sec){if(sec>=20*3600+59*60&&sec<21*3600)return{key:'leave',src:clips.leave,label:'Duty handover · Bag எடுத்துக்கொண்டு வெளியேறும் நேரம்'};if(sec>=21*3600||sec<5*3600+30*60){if(sec>=21*3600&&sec<23*3600+30*60)return{key:'patrol',src:clips.patrol,label:'Night Patrol · Torch Duty'};if(sec>=23*3600+30*60||sec<4*3600+30*60)return{key:'sleep',src:null,label:'Night Rest Rotation'};return{key:'tea',src:clips.tea,label:'Morning Tea · Duty முடிவதற்கு முன்'}}return null}
+ function chooseClip(item){if(!item)return;var src=item.src;if(item.key==='sleep'){src=(sleepFlip++%2===0)?clips.sleepA:clips.sleepB}return src}
+ function blackScreen(message){video.pause();try{video.currentTime=0}catch(e){}touch.hidden=false;touch.textContent=message||'Action முடிந்தது · மீண்டும் Touch செய்யவும்';played=false}
+ function applySchedule(){var sec=secondsIST(),item=schedule(sec);if(!item){panel.classList.remove('on');video.pause();currentKey='';return}panel.classList.add('on');clock.textContent=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date())+' IST · '+item.label;if(item.key!==currentKey){currentKey=item.key;video.pause();video.removeAttribute('src');video.load();blackScreen(item.key==='leave'?'8:59 PM · Touch to play Duty Handover':'Touch to play '+item.label)}if(document.hidden){blackScreen('திரும்ப வந்துவிட்டீர்கள் · Touch செய்து மீண்டும் Play செய்யவும்')}}
+ function playCurrent(){if(document.hidden||!currentKey)return;var item=schedule(secondsIST());if(!item)return;var src=chooseClip(item);if(!src)return;var full=new URL(src,document.baseURI).href;if(video.src!==full){video.src=src;video.load()}video.currentTime=0;video.muted=true;video.playsInline=true;video.play().then(function(){played=true;touch.hidden=true}).catch(function(){touch.hidden=false;touch.textContent='Play செய்ய Touch செய்யவும்'})}
+ touch.addEventListener('click',function(){playCurrent()});video.addEventListener('ended',function(){blackScreen('Action முடிந்தது · மீண்டும் Touch செய்யவும்')});video.addEventListener('error',function(){blackScreen('Video கிடைக்கவில்லை · video file upload செய்யப்பட்டுள்ளதா பார்க்கவும்')});
+ document.addEventListener('visibilitychange',function(){if(document.hidden){hiddenByPage=true;blackScreen('Website-க்கு திரும்பியுள்ளீர்கள் · Touch செய்து Play செய்யவும்')}else if(hiddenByPage){hiddenByPage=false;applySchedule();if(panel.classList.contains('on'))blackScreen('Touch செய்து Night Action-ஐ மீண்டும் Play செய்யவும்')}});
+ window.addEventListener('pageshow',function(){if(document.hidden)return;applySchedule()});
+ applySchedule();setInterval(applySchedule,1000);
 })();
 </script>
 <div id="welcomeVideoScreen" aria-label="Welcome animation">
- <video id="welcomeLoginVideo" playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" x-webkit-airplay="deny" draggable="false" tabindex="-1"><source src="welcome.mp4" type="video/mp4"></video>
- <div id="welcomeVideoFallback" role="button" tabindex="0"><span class="ytile"><i class="tri"></i><span>Play video</span></span></div>
+ <video id="welcomeLoginVideo" playsinline preload="auto"><source src="welcome.mp4" type="video/mp4"></video>
+ <div id="welcomeVideoFallback">Tap to play welcome video</div>
 </div>
 
 <script>
@@ -755,6 +639,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-<!-- Optional video assets: security.webm, security-night.webm, welcome.mp4, guard-patrol.mp4, guard-winking.mp4, guard-radio.mp4, guard-arrest.mp4, guard-sleeping.mp4, guard-startled.mp4, guard-walking.mp4, guard-talking.mp4, guard-tea.mp4, guard-laughing.mp4, guard-alert.mp4. Missing clips gracefully fall back to the SVG animations. -->
 </body>
 </html>
