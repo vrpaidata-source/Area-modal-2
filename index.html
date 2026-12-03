@@ -316,6 +316,16 @@ body:has(#f-up.on) .tick{font-size:.88rem}
  .stage{width:min(100%,520px);height:auto;aspect-ratio:16/9;overflow:hidden}
  .security-video{object-fit:contain;object-position:center center;transform:none;clip-path:none}
 }
+/* FIX: .guards was shrink-to-fit and its only content (video) is absolutely positioned,
+   so .stage's % width resolved to 0 -> day video + bubble were invisible. Give it a real width. */
+@media (max-width:899px){.guards{width:min(50vw,340px)}.stage{width:100%}}
+html.fitm .guards{width:min(230px,50vw)}
+html.fitm .stage{width:100%;height:auto;aspect-ratio:16/9}
+.bub{z-index:6}
+@media (max-width:899px){
+ .bub{font-size:.75rem;line-height:1.25;padding:5px 9px 6px;border-radius:10px}
+ .bub .tag{font-size:.6rem}
+}
 /* Night duty intentionally uses the existing animated SVG guards and scenes. */
 
 </style>
@@ -477,13 +487,20 @@ function reset(){[big,kid].forEach(function(c){c.classList.remove('off','wink','
 async function glance(e){big.classList.add('off');kid.classList.add('off');say(e,'chat','GUARD','Hey… yes, you. Born 1980–1999?').catch(function(){});await w(e,1300);kid.classList.add('wink');await w(e,800);kid.classList.remove('wink');await w(e,700);big.classList.remove('off');kid.classList.remove('off');hide()}
 async function patrol(e){walk(big,1);walk(kid,1);mv(big,140,2200);mv(kid,500,2200);await w(e,2300);mv(big,H.b,2200);mv(kid,H.k,2200);await w(e,2300);walk(big,0);walk(kid,0)}
 async function cycle(e){try{while(e===epoch){await w(e,4500);await glance(e);await w(e,3500);await patrol(e)}}catch(x){}}
-async function intro(){var e=epoch;if(window.YAV)YAV.replay(DV);try{mv(big,-130,0);mv(kid,770,0);big.getBoundingClientRect();if(RM){reset();return}
+async function intro(){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{mv(big,-130,0);mv(kid,770,0);big.getBoundingClientRect();if(RM){reset();return}
  walk(big,1);walk(kid,1);mv(big,H.b,3200);mv(kid,H.k,3200);await w(e,3300);walk(big,0);walk(kid,0);
  await say(e,'chat','GUARD','Halt! Only 80’s & 90’s kids beyond this gate.');await w(e,1800);hide();cycle(e)}catch(x){}}
 async function radio(text){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{big.classList.add('talking');pose(big,'talk');await say(e,'radio','● LIVE · GUARD-AI RADIO','Control, Guard Alpha here. '+text+' Over.');await w(e,2200);reset();cycle(e)}catch(x){}}
 async function cuffs(yr){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{stage.classList.add('alert');big.classList.add('off');kid.classList.add('off');pose(big,'cuff');await say(e,'cuff','● ALERT · ARREST MODE','STOP right there! Born in '+yr+'? Only 1980–1999 allowed. Cuffs on, da!');await w(e,3400);reset();cycle(e)}catch(x){}}
 async function welcome(){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);try{big.classList.add('off');kid.classList.add('off','wink');await say(e,'chat','GUARD','Welcome in, machi! Gate’s open.');await w(e,2500);reset();cycle(e)}catch(x){}}
-window.YAU={welcome:welcome,radio:radio,mv:mv,H:H};
+window.YAU={welcome:welcome,intro:intro,radio:radio,mv:mv,H:H};
+/* DAY: touch anywhere (outside the form/nav) -> video replays + Halt bubble */
+var tBusy=0;
+function touchHalt(){var e=++epoch;reset();if(window.YAV)YAV.replay(DV);
+ say(e,'chat','GUARD','Halt! Only 80’s & 90’s kids beyond this gate.').then(function(){return w(e,2600)}).then(function(){hide();cycle(e)}).catch(function(){})}
+document.addEventListener('pointerdown',function(ev){if(document.body.classList.contains('closed'))return;
+ if(ev.target.closest&&ev.target.closest('.card,nav,a,button,input,label,#welcomeVideoScreen'))return;
+ var n=Date.now();if(n-tBusy<3500)return;tBusy=n;touchHalt()},{passive:true});
 intro();
 
 var F={in:$('f-in'),up:$('f-up'),forgot:$('f-forgot')};
@@ -683,8 +700,13 @@ nA.insertAdjacentHTML('beforeend',ex(62));nK.insertAdjacentHTML('beforeend',ex(4
  ['loadedmetadata','play','playing'].forEach(function(n){nightVid.addEventListener(n,function(){nightVid.playbackRate=NRATE})});
  nightVid.addEventListener('ended',function(){nightPlaying=false;nightVid.pause();nightLayer.classList.remove('playing');N.classList.add('night-idle')});
  /* Touch ANYWHERE on the night screen replays the scene (not only on the video box). */
- N.addEventListener('pointerdown',function(e){if(!N.classList.contains('on')||N.classList.contains('out'))return;if(!nightPlaying)playNightClip()});
- N.addEventListener('touchstart',function(e){if(!N.classList.contains('on')||N.classList.contains('out'))return;if(!nightPlaying)playNightClip()},{passive:true});
+ var nBub=document.createElement('div'),nBubT=0;nBub.className='bub chat';nBub.hidden=true;
+ nBub.style.cssText='position:absolute;left:50%;translate:-50% 0;top:auto;bottom:calc(40px + min(54vw,349px));z-index:25;width:min(90vw,360px);pointer-events:none';
+ nBub.innerHTML='<b class="tag"></b><span class="tx"></span>';N.appendChild(nBub);
+ function nightBubble(){var m=cur==='rot'?'Shhh… night duty, da! Gate reopens at 5:30 AM.':cur==='tea'?'Tea time, machi! Gate reopens at 5:30 AM.':'Halt! Gate is closed. Come back at 5:30 AM.';
+  nBub.querySelector('.tag').textContent='GUARD';nBub.querySelector('.tx').textContent=m;nBub.hidden=false;clearTimeout(nBubT);nBubT=setTimeout(function(){nBub.hidden=true},4000)}
+ function nightTouch(){if(!N.classList.contains('on')||N.classList.contains('out'))return;nightBubble();if(!nightPlaying)playNightClip()}
+ N.addEventListener('pointerdown',nightTouch);
  document.addEventListener('visibilitychange',function(){if(document.hidden){nightVid.pause();nightPlaying=false;nightLayer.classList.remove('playing')}else{var ss=sod(),scn=scene(ss);setNightClip(ss,scn)}});
 
 function P(g,o){var s=+g.dataset.s;g.style.transitionDuration=((o.ms||2200)*(window.YAV?YAV.SLOW:1))+'ms';g.style.transform='translate('+o.x+'px,'+(495+(o.y||0))+'px) scale('+((o.d||1)*s)+','+s+')';var m=o.m||{};
@@ -695,7 +717,7 @@ function lock(c){body.classList.toggle('closed',c);[].forEach.call(document.quer
 
 function trans(sc){var o=cur;
  if(o===null){if(sc!=='open'){N.className='on shut inst';lock(true);setTimeout(function(){N.classList.remove('inst')},80)}return}
- if(sc==='open'){N.classList.add('out');N.classList.remove('shut');lock(false);setTimeout(function(){N.className=''},2300);if(window.YAU)YAU.welcome();return}
+ if(sc==='open'){N.classList.add('out');N.classList.remove('shut');lock(false);setTimeout(function(){N.className=''},2300);if(window.YAU)YAU.intro();return}
  if(o==='open'){N.className='on';P(nA,{x:250,ms:0,m:{}});P(nK,{x:390,ms:0,d:-1,m:{}});N.offsetWidth;N.classList.add('shut');setTimeout(function(){lock(true)},1700)}}
 
 function R(){var s=sod(),sc=scene(s),t=Date.now(),W=wake>t&&(sc==='rot'||sc==='patrol');
@@ -703,7 +725,8 @@ function R(){var s=sod(),sc=scene(s),t=Date.now(),W=wake>t&&(sc==='rot'||sc==='p
   N.classList.toggle('night-static',sc!=='open');
  if($('clk'))$('clk').textContent=hm(s)+' IST';
  if(sc!==cur){trans(sc);cur=sc}
- if(sc==='open'){setDayClip(s);if(nightVid){nightVid.pause();nightPlaying=false;nightLayer.classList.remove('playing')}return;}
+ if(sc==='open'){setDayClip(s);
+  (function(){var dv=$('dayGuardVideo');if(dv&&dv.paused&&!dv.ended&&dv.readyState>=2){dv.muted=true;var pp=dv.play();if(pp&&pp.catch)pp.catch(function(){})}})();if(nightVid){nightVid.pause();nightPlaying=false;nightLayer.classList.remove('playing')}return;}
  N.classList.toggle('dawn',sc==='tea');
  var i=Math.floor(s/7),w=s%7<2.3,a={x:150,m:{}},k={x:490,d:-1,m:{}},tx=null,tw=null,T={x:900,m:{}},watch=s%45<4?'Hmm… '+hm(s)+'. Still a long night.':null;
  function pat(xs){return{x:xs[i%4],d:i%2?-1:1,m:{walk:w,fl:1}}}
