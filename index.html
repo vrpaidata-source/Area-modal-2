@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
  <link rel="manifest" href="./manifest.json">
+<script>/* saved login found -> keep the login form hidden while the session is restored (Facebook/Instagram style) */
+(function(){try{for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){document.documentElement.className+=' restoring';setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(' restoring','')},4500);break}}}catch(_){}})();
+</script>
+<style>html.restoring body>*{visibility:hidden}html.restoring body{background:#06278f}</style>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yenga Area"> 
@@ -420,7 +424,7 @@ window.YAV=(function(){
 <span class="swoosh"></span>
 <div class="badge"><b>80’s &amp; 90’s</b><b>Kids</b><i>Allowed Only...!!</i></div>
 <div class="feats">
-<div><svg class="i"><use href="#clap"/></svg>Comedy</div>
+<div id="dlApp" role="button" tabindex="0" style="cursor:pointer" aria-label="Download Yenga Area Android app"><span aria-hidden="true" style="font-size:1.4em;line-height:1">🤖</span><span>Download App</span></div>
 <div><svg class="i"><use href="#horn"/></svg>Awareness</div>
 <div><svg class="i"><use href="#ppl"/></svg>Community</div>
 </div>
@@ -543,30 +547,57 @@ var em=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function dobBad(d){return d<'1980-01-01'||d>'1999-12-31'}
 
 /* ===== SUPABASE CLIENT (lazy init, retries if SDK loaded late) ===== */
+var WEB_BASE='https://vrpaidata-source.github.io/-Yenga-Area-Ulla-Varatha...-80-s-90-s-Kids-/',APP_BASE=((window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||location.hostname==='localhost'||location.protocol==='file:')?WEB_BASE:new URL('./',location.href).href;
 var SUPABASE_URL='https://geinocdanrtpjbscfxhn.supabase.co',
     SUPABASE_ANON_KEY='sb_publishable_uc09IiXZhBQD6TLKdHRVdg_GyT7yDN8',
     AUTH_REDIRECT='dashboard.html?fresh='+Date.now(),
     LIB_ERR='சேவையை இணைக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து refresh செய்யவும்.';
 var sb=null;
+/* ===== YAU REFERRAL: preserve ?ref=CODE across email verification ===== */
+var REF_KEY='yau_pending_referral';
+function readReferralCode(){
+ try{
+  var q=new URLSearchParams(location.search).get('ref');
+  if(q){q=q.trim().slice(0,80);if(/^[A-Za-z0-9_-]+$/.test(q))localStorage.setItem(REF_KEY,q)}
+  return localStorage.getItem(REF_KEY)||'';
+ }catch(_){return ''}
+}
+function clearReferralCode(){try{localStorage.removeItem(REF_KEY)}catch(_){}}
+async function claimPendingReferral(){
+ var code=readReferralCode();if(!code||!initSb())return false;
+ try{
+  var r=await sb.rpc('yau_claim_referral',{p_code:code});
+  if(r.error){
+   var m=String(r.error.message||'');
+   if(/Invalid referral code|Self referral not allowed|Referral already claimed|Referral claim period expired/i.test(m))clearReferralCode();
+   console.warn('YAU referral claim:',m);return false;
+  }
+  if(r.data===true){clearReferralCode();return true}
+  return false;
+ }catch(e){console.warn('YAU referral claim skipped:',e);return false}
+}
+function referralEmailRedirect(){var code=readReferralCode();return APP_BASE+'index.html'+(code?'?ref='+encodeURIComponent(code):'')}
 function initSb(){
  if(sb)return sb;
- try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}
+ try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}})}
  catch(x){console.error('Supabase init failed:',x)}
  return sb}
 initSb();
 window.addEventListener('load',initSb);
 /* ===== SAFE SIGN-IN RESTORE / EXISTING SESSION CHECK ===== */
 var existingSessionCheck=null, existingSessionRedirecting=false;
+function unhide(){document.documentElement.className=document.documentElement.className.replace(' restoring','')}
 async function checkExistingSession(){
  if(existingSessionRedirecting)return;
  if(existingSessionCheck)return existingSessionCheck;
  existingSessionCheck=(async function(){
   try{
    var c=initSb();if(!c)return false;
-   var ss=await c.auth.getSession();
+   var ss=await c.auth.getSession();                       // restores from storage and refreshes an expired access token
    if(!ss||!ss.data||!ss.data.session)return false;
-   var ok=await c.rpc('verify_device_lock',{p_device_token:deviceToken()});
-   if(ok&&ok.data===true){
+   var ok=null;try{ok=await c.rpc('verify_device_lock',{p_device_token:deviceToken()})}catch(_){}
+   // only an explicit "false" from the server means another device owns the account; a network error must NOT log the user out
+   if(!ok||ok.error||ok.data===true||!navigator.onLine){
     existingSessionRedirecting=true;
     location.replace(AUTH_REDIRECT);
     return true;
@@ -575,12 +606,24 @@ async function checkExistingSession(){
   finally{existingSessionCheck=null}
   return false;
  })();
- return existingSessionCheck;
+ var r=await existingSessionCheck;if(!r)unhide();return r;
 }
 checkExistingSession();
 /* BFCache restore: re-check session without forcing a reload loop. */
 window.addEventListener('pageshow',function(e){if(e.persisted)checkExistingSession()});
-function deviceToken(){var k='yau_device_token',t=sessionStorage.getItem(k);if(!t){t=(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random().toString(36));sessionStorage.setItem(k,t)}return t}
+/* app brought back to the front -> refresh the saved session silently */
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkExistingSession()});
+/* ask the browser not to evict the saved login */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
+function deviceToken(){var k='yau_device_token',t=null;
+ try{t=localStorage.getItem(k)}catch(_){}
+ if(!t){try{t=(document.cookie.match(/(?:^|; )yau_device_token=([^;]+)/)||[])[1]||null}catch(_){}}
+ if(!t){try{t=sessionStorage.getItem(k)}catch(_){}}            // migrate the old per-tab token
+ if(!t)t=(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random().toString(36).slice(2));
+ try{localStorage.setItem(k,t);localStorage.setItem('yau_pwa_device_token',t)}catch(_){}
+ try{sessionStorage.setItem(k,t)}catch(_){}                    // dashboard.html still reads this one
+ try{document.cookie=k+'='+t+'; max-age=31536000; path=/; SameSite=Lax'}catch(_){}
+ return t}
 async function claimDeviceLock(){var r=await sb.rpc('claim_device_lock',{p_device_token:deviceToken()});if(r.error)throw r.error;if(r.data!==true)throw new Error('இந்த account ஏற்கனவே வேறு device-ல் பயன்படுத்தப்படுகிறது. முதலில் அந்த device-ல் Logout செய்யுங்கள்.')}
 
 $('up-dob').addEventListener('input',function(){var d=this.value;if(d.length===10&&dobBad(d)){msg(F.up,'Sorry da! Only people born 1980 to 1999 get past the guards.','err');cuffs(d.slice(0,4))}});
@@ -611,9 +654,10 @@ F.up.addEventListener('submit',async function(e){e.preventDefault();var d=v('up-
  if(!initSb())return fail(F.up,LIB_ERR,'Sign up library failed to load. Refresh the page.');
  var btn=F.up.querySelector('.btn'),old=btn.innerHTML;btn.disabled=true;btn.textContent='Creating account…';
  try{
-  var r=await sb.auth.signUp({email:v('up-email'),password:$('up-pass').value,options:{captchaToken:tsToken||undefined,data:{full_name:v('up-name'),mobile:v('up-mob'),date_of_birth:d,terms_accepted_at:new Date().toISOString()}}});
+  var r=await sb.auth.signUp({email:v('up-email'),password:$('up-pass').value,options:{emailRedirectTo:referralEmailRedirect(),captchaToken:tsToken||undefined,data:{full_name:v('up-name'),mobile:v('up-mob'),date_of_birth:d,terms_accepted_at:new Date().toISOString()}}});
   if(r.error)throw r.error;
-  msg(F.up,r.data.session?'Account created!':'Account created. Check your email to confirm it.','ok');
+  var claimed=false;if(r.data.session)claimed=await claimPendingReferral();
+  msg(F.up,r.data.session?(claimed?'Account created! Referral connected.':'Account created!'):'Account created. Check your email to confirm it.','ok');
   if(r.data.session)welcome();
  }catch(err){msg(F.up,err.message||'Sign-up failed. Please try again.','err')}
  finally{btn.disabled=false;btn.innerHTML=old;tsReset('up')}
@@ -644,7 +688,14 @@ F.in.addEventListener('submit',async function(e){
   var r=await sb.auth.signInWithPassword({email:id,password:pw,options:{captchaToken:tsToken||undefined}});
   if(r.error)throw r.error;
   try{await claimDeviceLock()}catch(lockErr){await sb.auth.signOut();throw lockErr}
-  msg(F.in,'Gate opens! Welcome machi…','ok');
+  var referralClaimed=await claimPendingReferral();
+  msg(F.in,referralClaimed?'Gate opens! Referral connected. Welcome machi…':'Gate opens! Welcome machi…','ok');
+  /* welcome video: only the FIRST login of each user (this device via localStorage, any device via user_metadata) */
+  var wu=(r.data&&r.data.user)||{},wk='yau_welcome_seen_'+(wu.id||''),wseen=!!(wu.user_metadata&&wu.user_metadata.welcome_seen);
+  try{if(localStorage.getItem(wk)==='1')wseen=true}catch(_){}
+  if(wseen){location.replace(AUTH_REDIRECT);return}
+  try{localStorage.setItem(wk,'1')}catch(_){}
+  try{sb.auth.updateUser({data:{welcome_seen:true}}).catch(function(){})}catch(_){}
   await playWelcomeVideo();
  }catch(err){tsReset();
   var m=String(err&&err.message||''),t;
@@ -663,7 +714,7 @@ F.forgot.addEventListener('submit',async function(e){e.preventDefault();
  if(!em.test(v('fg-email')))return fail(F.forgot,'Enter a valid email address.','Email address invalid.');
  if(!initSb())return fail(F.forgot,LIB_ERR,'Sign in library failed to load. Refresh the page.');
  var tsToken=TS_KEY?await tsWait('fg',F.forgot):'';if(TS_KEY&&!tsToken)return fail(F.forgot,'Human check முடியலை. Box-ல் tick பண்ணி மறுபடி அழுத்துங்க.','Human check not finished.');
- try{var r=await sb.auth.resetPasswordForEmail(v('fg-email'),{redirectTo:new URL('reset-password.html',location.href).href,captchaToken:tsToken||undefined});tsReset('fg');if(r.error)throw r.error;
+ try{var r=await sb.auth.resetPasswordForEmail(v('fg-email'),{redirectTo:APP_BASE+'reset-password.html',captchaToken:tsToken||undefined});tsReset('fg');if(r.error)throw r.error;
  msg(F.forgot,'Password reset email sent. Check your inbox.','ok');
  }catch(err){msg(F.forgot,/fetch|network/i.test(String(err.message))?'இணைய இணைப்பைச் சரிபார்க்கவும்.':'Reset link அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.','err')}
 });
@@ -864,6 +915,13 @@ function m(e){return e.target&&e.target.closest&&e.target.closest(S)}
 ['contextmenu','dragstart','selectstart'].forEach(function(n){document.addEventListener(n,function(e){if(m(e)){e.preventDefault();e.stopPropagation()}},true)});
 function h(r){var l=[];if(r.matches&&r.matches(S))l.push(r);if(r.querySelectorAll)l.push.apply(l,r.querySelectorAll(S));l.forEach(function(x){x.setAttribute('draggable','false');if(x.tagName==='VIDEO'){x.setAttribute('controlsList','nodownload noremoteplayback');x.setAttribute('disablePictureInPicture','')}})}
 h(document);new MutationObserver(function(rs){rs.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)h(n)})})}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script>
+(function(){var b=document.getElementById('dlApp');if(!b)return;
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){b.style.display='none';return}
+function dl(){var a=document.createElement('a');a.href='YengaArea.apk';a.download='YengaArea.apk';document.body.appendChild(a);a.click();a.remove()}
+b.addEventListener('click',dl);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();dl()}});
 })();
 </script>
 </body>
